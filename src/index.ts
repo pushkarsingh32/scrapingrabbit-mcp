@@ -1,5 +1,6 @@
 #!/usr/bin/env node
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
@@ -43,7 +44,8 @@ export function buildServer(apiKey = process.env.SCRAPINGRABBIT_API_KEY, baseUrl
   return server;
 }
 
-// Run as a program (not when imported by the test): serve over stdio.
-if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
+// Run as a program (not when imported): serve over stdio. npm starts a bin through a symlink, so compare real paths;
+// comparing the raw argv path would silently never start the server when installed.
+if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) {
   await buildServer().connect(new StdioServerTransport());
 }

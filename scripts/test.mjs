@@ -4,7 +4,10 @@
 // it at a fake API on a local port. Checks the tool list, that the key goes in the header (never the URL), that the
 // parameters reach the API, and that the three failure shapes (no key, API refusal, network down) come back as errors.
 import assert from "node:assert/strict";
+import { mkdtempSync, rmSync, symlinkSync } from "node:fs";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
 
 import { Client } from "@modelcontextprotocol/sdk/client/index.js";
 import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
@@ -84,6 +87,17 @@ await test("an over-long parameter is refused by the schema before any call", as
   const result = await withKey.callTool({ name: "youtube_transcript", arguments: { url: "x".repeat(301) } }).catch((error) => ({ isError: true, content: [{ text: String(error.message) }] }));
   assert.equal(result.isError, true);
   assert.equal(seen.length, before);
+});
+
+await test("starts when launched through a symlink, which is how npm starts an installed bin", async () => {
+  const dir = mkdtempSync(join(tmpdir(), "sr-mcp-"));
+  const link = join(dir, "scrapingrabbit-mcp");
+  symlinkSync(resolve("dist/index.js"), link);
+  const client = new Client({ name: "test", version: "0" });
+  await client.connect(new StdioClientTransport({ command: "node", args: [link], env: { ...process.env, SCRAPINGRABBIT_API_KEY: "" } }));
+  assert.ok((await client.listTools()).tools.length >= 30);
+  await client.close();
+  rmSync(dir, { recursive: true, force: true });
 });
 
 for (const client of [withKey, withoutKey, noNetwork]) await client.close();
