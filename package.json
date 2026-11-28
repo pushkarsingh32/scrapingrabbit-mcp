@@ -17,6 +17,7 @@
     "generate": "node scripts/generate.mjs",
     "build": "tsc && node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
     "test": "node scripts/test.mjs",
+    "prepare": "npm run build",
     "prepublishOnly": "npm run generate && npm run build && npm test"
   },
   "engines": {
