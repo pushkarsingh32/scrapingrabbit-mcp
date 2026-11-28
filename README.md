@@ -15,6 +15,8 @@ Sign in at [scrapingrabbit.com/login](https://scrapingrabbit.com/login). Your fi
 
 Node 18 or newer. The server reads your key from the `SCRAPINGRABBIT_API_KEY` environment variable and never logs it.
 
+> **Not on npm yet?** Until the `scrapingrabbit-mcp` package is published, use the GitHub address in every command below: replace `scrapingrabbit-mcp` with `github:pushkarsingh32/scrapingrabbit-mcp` (for example `npx -y github:pushkarsingh32/scrapingrabbit-mcp`). It builds on install and takes a few seconds the first time.
+
 ### Claude Code
 
 ```bash
