@@ -7,6 +7,8 @@ Give your AI agent web data: YouTube transcripts and comments, TikTok, Instagram
 - **Read-only.** Every tool only reads public data.
 - **Free to start.** A new account gets 100 credits and a first API key, no card needed.
 
+<a href="https://glama.ai/mcp/servers/pushkarsingh32/scrapingrabbit-mcp"><img width="380" height="200" src="https://glama.ai/mcp/servers/pushkarsingh32/scrapingrabbit-mcp/badges/card.svg" alt="scrapingrabbit-mcp MCP server on Glama" /></a>
+
 ## Get a key
 
 Sign in at [scrapingrabbit.com/login](https://scrapingrabbit.com/login). Your first key is created for you and shown once on the dashboard. Keys start with `sr_live_`.
