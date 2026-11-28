@@ -1,0 +1,54 @@
+{
+  "name": "scrapingrabbit-mcp",
+  "version": "0.1.0",
+  "description": "MCP server for the ScrapingRabbit web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for AI agents.",
+  "mcpName": "io.github.pushkarsingh32/scrapingrabbit-mcp",
+  "type": "module",
+  "bin": {
+    "scrapingrabbit-mcp": "dist/index.js"
+  },
+  "main": "dist/index.js",
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "generate": "node scripts/generate.mjs",
+    "build": "tsc && node -e \"require('fs').chmodSync('dist/index.js', 0o755)\"",
+    "test": "node scripts/test.mjs",
+    "prepublishOnly": "npm run generate && npm run build && npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "scraping",
+    "web-scraping",
+    "youtube-transcript",
+    "tiktok",
+    "instagram",
+    "seo",
+    "api",
+    "ai-agents"
+  ],
+  "homepage": "https://scrapingrabbit.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/pushkarsingh32/scrapingrabbit-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/pushkarsingh32/scrapingrabbit-mcp/issues"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.6.0"
+  }
+}

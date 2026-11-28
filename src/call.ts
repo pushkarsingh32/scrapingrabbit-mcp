@@ -1,0 +1,47 @@
+import type { Endpoint } from "./endpoints.generated.js";
+
+export const DEFAULT_API_URL = "https://api.scrapingrabbit.com/v1";
+const TIMEOUT_MS = 60_000;
+/** Large answers (a long transcript) are cut here so one call cannot flood the agent's context. */
+export const MAX_RESPONSE_CHARS = 60_000;
+
+export interface CallResult {
+  ok: boolean;
+  text: string;
+}
+
+/**
+ * One GET to the ScrapingRabbit API. Never throws: every failure becomes a short message the agent can act on.
+ * The API key is read by the caller and only ever sent in the x-api-key header, never logged or put in the URL.
+ */
+export async function callEndpoint(endpoint: Endpoint, args: Record<string, unknown>, apiKey: string | undefined, baseUrl = DEFAULT_API_URL): Promise<CallResult> {
+  if (!apiKey) {
+    return { ok: false, text: "SCRAPINGRABBIT_API_KEY is not set. Create a free key (100 credits, no card) at https://scrapingrabbit.com/login and add it to this server's environment." };
+  }
+  const url = new URL(baseUrl.replace(/\/$/, "") + endpoint.path);
+  for (const param of endpoint.params) {
+    const value = args[param.name];
+    if (value !== undefined && value !== null && value !== "") url.searchParams.set(param.name, String(value));
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(url, { headers: { "x-api-key": apiKey, accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+  } catch (error) {
+    return { ok: false, text: `Could not reach the ScrapingRabbit API: ${error instanceof Error ? error.message : "network error"}` };
+  }
+
+  const raw = await response.text();
+  let body: { success?: boolean; code?: string; message?: string } | null = null;
+  try {
+    body = JSON.parse(raw);
+  } catch {
+    // Not JSON: fall through to the status handling below.
+  }
+  if (!response.ok || body?.success === false) {
+    const reason = body?.message ?? `HTTP ${response.status}`;
+    return { ok: false, text: `${body?.code ? `${body.code}: ` : ""}${reason} (failed calls are not charged)` };
+  }
+  const text = body ? JSON.stringify(body) : raw;
+  return { ok: true, text: text.length > MAX_RESPONSE_CHARS ? `${text.slice(0, MAX_RESPONSE_CHARS)}\n[cut at ${MAX_RESPONSE_CHARS} characters]` : text };
+}

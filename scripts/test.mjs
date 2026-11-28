@@ -1,0 +1,91 @@
+// Run: npm test   (after npm run build)
+//
+// An end-to-end test of the real server: it starts dist/index.js over stdio, talks to it with the MCP client, and points
+// it at a fake API on a local port. Checks the tool list, that the key goes in the header (never the URL), that the
+// parameters reach the API, and that the three failure shapes (no key, API refusal, network down) come back as errors.
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+
+const seen = [];
+const api = createServer((request, response) => {
+  seen.push({ url: request.url, key: request.headers["x-api-key"] });
+  response.setHeader("content-type", "application/json");
+  if (request.url.includes("missing")) {
+    response.statusCode = 404;
+    return response.end(JSON.stringify({ success: false, code: "UPSTREAM_NOT_FOUND", message: "That video is no longer available." }));
+  }
+  response.end(JSON.stringify({ success: true, data: { echo: request.url } }));
+});
+await new Promise((resolve) => api.listen(4021, "127.0.0.1", resolve));
+
+let passed = 0;
+async function connect(env) {
+  const client = new Client({ name: "test", version: "0" });
+  await client.connect(new StdioClientTransport({ command: "node", args: ["dist/index.js"], env: { ...process.env, ...env } }));
+  return client;
+}
+async function test(name, body) {
+  try {
+    await body();
+    passed++;
+  } catch (error) {
+    console.error(`FAIL ${name}: ${error.message.split("\n")[0]}`);
+    process.exitCode = 1;
+  }
+}
+
+const withKey = await connect({ SCRAPINGRABBIT_API_KEY: "sr_live_testkey", SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
+const withoutKey = await connect({ SCRAPINGRABBIT_API_KEY: "", SCRAPINGRABBIT_API_URL: "http://127.0.0.1:4021/v1" });
+const noNetwork = await connect({ SCRAPINGRABBIT_API_KEY: "sr_live_testkey", SCRAPINGRABBIT_API_URL: "http://127.0.0.1:1/v1" });
+const text = (result) => result.content[0].text;
+
+await test("lists one tool per endpoint, all read-only, with credit costs in the description", async () => {
+  const { tools } = await withKey.listTools();
+  assert.ok(tools.length >= 30, `only ${tools.length} tools`);
+  const transcript = tools.find((tool) => tool.name === "youtube_transcript");
+  assert.ok(transcript, "youtube_transcript exists");
+  assert.equal(transcript.annotations.readOnlyHint, true);
+  assert.match(transcript.description, /credit/i);
+  assert.deepEqual(transcript.inputSchema.required, ["url"]);
+});
+await test("a call sends the key in the header and the parameters in the query", async () => {
+  const result = await withKey.callTool({ name: "youtube_transcript", arguments: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
+  assert.ok(!result.isError);
+  const call = seen.at(-1);
+  assert.equal(call.key, "sr_live_testkey");
+  assert.ok(call.url.startsWith("/v1/youtube/transcript?url=https%3A%2F%2Fwww.youtube.com"), call.url);
+  assert.ok(!call.url.includes("sr_live_testkey"), "the key must never be in the URL");
+  assert.equal(JSON.parse(text(result)).success, true);
+});
+await test("a refusal from the API is an error that carries the code and says it was not charged", async () => {
+  const result = await withKey.callTool({ name: "youtube_transcript", arguments: { url: "https://www.youtube.com/watch?v=missing0000" } });
+  assert.equal(result.isError, true);
+  assert.match(text(result), /UPSTREAM_NOT_FOUND/);
+  assert.match(text(result), /not charged/);
+});
+await test("with no key set, the tool explains how to get one and calls nothing", async () => {
+  const before = seen.length;
+  const result = await withoutKey.callTool({ name: "youtube_transcript", arguments: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
+  assert.equal(result.isError, true);
+  assert.match(text(result), /SCRAPINGRABBIT_API_KEY/);
+  assert.equal(seen.length, before);
+});
+await test("a network failure is an error, not a crash, and the server keeps working", async () => {
+  const result = await noNetwork.callTool({ name: "youtube_transcript", arguments: { url: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" } });
+  assert.equal(result.isError, true);
+  assert.match(text(result), /Could not reach/);
+  assert.ok((await noNetwork.listTools()).tools.length > 0);
+});
+await test("an over-long parameter is refused by the schema before any call", async () => {
+  const before = seen.length;
+  const result = await withKey.callTool({ name: "youtube_transcript", arguments: { url: "x".repeat(301) } }).catch((error) => ({ isError: true, content: [{ text: String(error.message) }] }));
+  assert.equal(result.isError, true);
+  assert.equal(seen.length, before);
+});
+
+for (const client of [withKey, withoutKey, noNetwork]) await client.close();
+api.close();
+console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);

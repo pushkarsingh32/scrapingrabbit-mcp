@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.pushkarsingh32/scrapingrabbit-mcp",
+  "description": "YouTube transcripts, TikTok, Instagram, X, Amazon, Google and SEO data for AI agents.",
+  "repository": {
+    "url": "https://github.com/pushkarsingh32/scrapingrabbit-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "websiteUrl": "https://scrapingrabbit.com/docs",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "scrapingrabbit-mcp",
+      "version": "0.1.0",
+      "transport": { "type": "stdio" },
+      "environmentVariables": [
+        {
+          "name": "SCRAPINGRABBIT_API_KEY",
+          "description": "Your ScrapingRabbit API key (starts with sr_live_). New accounts get 100 free credits and a first key at https://scrapingrabbit.com/login",
+          "isRequired": true,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
