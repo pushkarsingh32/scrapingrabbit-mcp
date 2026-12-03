@@ -1,0 +1,25 @@
+{
+  "name": "scrapingrabbit",
+  "version": "0.1.0",
+  "description": "Web data for AI agents: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Walmart, Google and SEO data through one API key. Read-only. Calls are charged only when they return data, and a new account gets 100 free credits.",
+  "author": {
+    "name": "ScrapingRabbit"
+  },
+  "homepage": "https://scrapingrabbit.com/docs",
+  "repository": "https://github.com/pushkarsingh32/scrapingrabbit-mcp",
+  "license": "MIT",
+  "keywords": ["mcp", "web-scraping", "youtube-transcript", "tiktok", "instagram", "seo", "api", "ai-agents"],
+  "logo": "assets/logo.svg",
+  "mcpServers": "mcp.json",
+  "variables": {
+    "type": "object",
+    "properties": {
+      "SCRAPINGRABBIT_API_KEY": {
+        "type": "string",
+        "title": "ScrapingRabbit API key",
+        "description": "Starts with sr_live_. Create one at https://scrapingrabbit.com/login (new accounts get 100 free credits, no card)."
+      }
+    },
+    "required": ["SCRAPINGRABBIT_API_KEY"]
+  }
+}
