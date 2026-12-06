@@ -45,7 +45,8 @@ The same package installs a `scrapingrabbit` command. It calls the same endpoint
 
 ```bash
 npm install -g scrapingrabbit-mcp      # or run once: npx -p scrapingrabbit-mcp scrapingrabbit credits
-scrapingrabbit login                   # paste your key; it is checked, then saved to ~/.config/scrapingrabbit/config.json (mode 0600)
+scrapingrabbit login                   # paste your key at the hidden prompt; it is checked, then saved to ~/.config/scrapingrabbit/config.json (mode 0600)
+                                       # prefer the prompt over `login --api-key <key>`, which leaves the key in shell history
 scrapingrabbit credits                 # your balance (free)
 scrapingrabbit list                    # every endpoint, its cost and parameters
 scrapingrabbit domain_age_checker --help

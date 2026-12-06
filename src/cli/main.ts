@@ -123,7 +123,12 @@ export async function main(argv: string[], env: NodeJS.ProcessEnv): Promise<numb
     body = Object.fromEntries(paths.map((path) => [path, pick(body, path)]));
   }
   const output = `${typeof body === "string" ? body : JSON.stringify(body, null, options.pretty ? 2 : undefined)}\n`;
-  if (typeof options.output === "string") writeFileSync(options.output, output);
-  else process.stdout.write(output);
+  if (typeof options.output === "string") {
+    try {
+      writeFileSync(options.output, output);
+    } catch (error) {
+      return fail(`Error: could not write ${options.output}: ${(error as NodeJS.ErrnoException).code ?? (error as Error).message}`, API_ERROR);
+    }
+  } else process.stdout.write(output);
   return OK;
 }

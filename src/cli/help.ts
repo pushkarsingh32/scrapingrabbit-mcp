@@ -18,7 +18,7 @@ Options:
   --pretty          indent the JSON
   --fields a,b.c    print only these dot paths, for example data.title
   --output <file>   write the JSON to a file instead of stdout
-  --verbose         print the request URL, status and time to stderr (never the key)
+  --verbose         print the request URL, whether it succeeded, and the time to stderr (never the key)
   --version         print the version
 
 Examples:
