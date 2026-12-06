@@ -2,7 +2,7 @@
 
 Give your AI agent web data: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Walmart, Google, App Store and SEO data, through the [ScrapingRabbit API](https://scrapingrabbit.com/docs). One tool per API endpoint, so an agent can pick the right one.
 
-- **31 tools**, generated from the API's own [OpenAPI file](https://scrapingrabbit.com/openapi.json), so they match the live API.
+- **46 tools**, generated from the API's own [OpenAPI file](https://scrapingrabbit.com/openapi.json), so they match the live API.
 - **Pay for results only.** A call is charged credits only when it returns data. Failed calls are free.
 - **Read-only.** Every tool only reads public data.
 - **Free to start.** A new account gets 100 credits and a first API key, no card needed.
@@ -79,6 +79,7 @@ Exit codes: `0` success, `1` API or network error (the API's code and message go
 | Instagram, Snapchat, X | `instagram_profile_viewer`, `snapchat_profile_viewer`, `x_video_transcript` |
 | Shopping | `amazon_product_search`, `walmart_keyword_tool`, `amazon_best_sellers_viewer` |
 | Google and apps | `google_autocomplete`, `google_news_search`, `app_store_search` |
+| Google Maps, travel and research | `google_maps_place`, `google_maps_reviews`, `google_flights`, `google_hotels`, `google_patents`, `google_scholar_author`, `google_finance`, `google_ads_ads`, `google_play_app` |
 | SEO and checks | `domain_age_checker`, `website_traffic_checker`, `email_verifier` |
 | Account | `account_credits` (free: shows your credit balance) |
 
