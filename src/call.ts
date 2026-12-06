@@ -10,19 +10,25 @@ export interface CallResult {
   text: string;
 }
 
-/**
- * One GET to the ScrapingRabbit API. Never throws: every failure becomes a short message the agent can act on.
- * The API key is read by the caller and only ever sent in the x-api-key header, never logged or put in the URL.
- */
-export async function callEndpoint(endpoint: Endpoint, args: Record<string, unknown>, apiKey: string | undefined, baseUrl = DEFAULT_API_URL): Promise<CallResult> {
-  if (!apiKey) {
-    return { ok: false, text: "SCRAPINGRABBIT_API_KEY is not set. Create a free key (100 credits, no card) at https://scrapingrabbit.com/login and add it to this server's environment." };
-  }
+/** The request URL: base + endpoint path + only the endpoint's own non-empty parameters. The key is never part of it. */
+export function buildUrl(endpoint: Endpoint, args: Record<string, unknown>, baseUrl = DEFAULT_API_URL): URL {
   const url = new URL(baseUrl.replace(/\/$/, "") + endpoint.path);
   for (const param of endpoint.params) {
     const value = args[param.name];
     if (value !== undefined && value !== null && value !== "") url.searchParams.set(param.name, String(value));
   }
+  return url;
+}
+
+/**
+ * One GET to the ScrapingRabbit API. Never throws: every failure becomes a short message the agent can act on.
+ * The API key is read by the caller and only ever sent in the x-api-key header, never logged or put in the URL.
+ */
+export async function callEndpoint(endpoint: Endpoint, args: Record<string, unknown>, apiKey: string | undefined, baseUrl = DEFAULT_API_URL, maxChars = MAX_RESPONSE_CHARS): Promise<CallResult> {
+  if (!apiKey) {
+    return { ok: false, text: "SCRAPINGRABBIT_API_KEY is not set. Create a free key (100 credits, no card) at https://scrapingrabbit.com/login and add it to this server's environment." };
+  }
+  const url = buildUrl(endpoint, args, baseUrl);
 
   let response: Response;
   try {
@@ -43,5 +49,5 @@ export async function callEndpoint(endpoint: Endpoint, args: Record<string, unkn
     return { ok: false, text: `${body?.code ? `${body.code}: ` : ""}${reason} (failed calls are not charged)` };
   }
   const text = body ? JSON.stringify(body) : raw;
-  return { ok: true, text: text.length > MAX_RESPONSE_CHARS ? `${text.slice(0, MAX_RESPONSE_CHARS)}\n[cut at ${MAX_RESPONSE_CHARS} characters]` : text };
+  return { ok: true, text: text.length > maxChars ? `${text.slice(0, maxChars)}\n[cut at ${maxChars} characters]` : text };
 }

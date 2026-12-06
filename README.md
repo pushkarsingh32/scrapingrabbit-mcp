@@ -39,6 +39,37 @@ Add this to the client's MCP config (for Claude Desktop, `claude_desktop_config.
 }
 ```
 
+## Command line
+
+The same package installs a `scrapingrabbit` command. It calls the same endpoints as the MCP tools, from the same generated list, and prints JSON.
+
+```bash
+npm install -g scrapingrabbit-mcp      # or run once: npx -p scrapingrabbit-mcp scrapingrabbit credits
+scrapingrabbit login                   # paste your key at the hidden prompt; it is checked, then saved to ~/.config/scrapingrabbit/config.json (mode 0600)
+                                       # prefer the prompt over `login --api-key <key>`, which leaves the key in shell history
+scrapingrabbit credits                 # your balance (free)
+scrapingrabbit list                    # every endpoint, its cost and parameters
+scrapingrabbit domain_age_checker --help
+```
+
+Call any endpoint by its tool name or its API path. An endpoint with one required parameter also takes it as a plain value.
+
+```bash
+scrapingrabbit seo/domain-age example.com
+scrapingrabbit youtube_transcript --url "https://www.youtube.com/watch?v=dQw4w9WgXcQ" --pretty
+scrapingrabbit google_autocomplete --query "web scraping" --fields data --output suggestions.json
+```
+
+| Option | What it does |
+| --- | --- |
+| `--api-key <key>` | Use this key. Otherwise `SCRAPINGRABBIT_API_KEY`, then the saved config. |
+| `--pretty` | Indent the JSON. |
+| `--fields a,b.c` | Print only these dot paths (array items by number, for example `data.items.0.title`). |
+| `--output <file>` | Write the JSON to a file instead of stdout. |
+| `--verbose` | Print the request URL and time to stderr. The key is never printed. |
+
+Exit codes: `0` success, `1` API or network error (the API's code and message go to stderr), `2` usage error such as an unknown endpoint or parameter. Unlike the MCP tools, the command line never cuts long answers.
+
 ## Tools
 
 | Area | Examples |
@@ -65,7 +96,7 @@ Each tool's description says what it returns and what it costs in credits. The f
 npm install
 npm run generate   # refresh src/endpoints.generated.ts from the live OpenAPI file
 npm run build
-npm test           # end-to-end: runs the server over stdio against a fake API
+npm test           # end-to-end: runs the server over stdio and the CLI as a process, both against a fake API
 ```
 
 ## License
