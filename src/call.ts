@@ -1,7 +1,8 @@
 import type { Endpoint } from "./endpoints.generated.js";
 
 export const DEFAULT_API_URL = "https://api.scrapingrabbit.com/v1";
-const TIMEOUT_MS = 60_000;
+/** Past the gateway's longest time limit (70 s for slow routes), so the API's own 504 (not charged) arrives first. */
+export const CALL_TIMEOUT_MS = 90_000;
 /** Large answers (a long transcript) are cut here so one call cannot flood the agent's context. */
 export const MAX_RESPONSE_CHARS = 60_000;
 
@@ -32,7 +33,7 @@ export async function callEndpoint(endpoint: Endpoint, args: Record<string, unkn
 
   let response: Response;
   try {
-    response = await fetch(url, { headers: { "x-api-key": apiKey, accept: "application/json" }, signal: AbortSignal.timeout(TIMEOUT_MS) });
+    response = await fetch(url, { headers: { "x-api-key": apiKey, accept: "application/json" }, signal: AbortSignal.timeout(CALL_TIMEOUT_MS) });
   } catch (error) {
     return { ok: false, text: `Could not reach the ScrapingRabbit API: ${error instanceof Error ? error.message : "network error"}` };
   }

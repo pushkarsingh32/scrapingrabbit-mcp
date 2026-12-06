@@ -100,6 +100,11 @@ await test("starts when launched through a symlink, which is how npm starts an i
   rmSync(dir, { recursive: true, force: true });
 });
 
+await test("the call timeout outlasts the slowest gateway route (70 s), so the API's own 504 (not charged) arrives first", async () => {
+  const { CALL_TIMEOUT_MS } = await import("../dist/call.js");
+  assert.ok(CALL_TIMEOUT_MS > 70_000, `CALL_TIMEOUT_MS is ${CALL_TIMEOUT_MS}`);
+});
+
 for (const client of [withKey, withoutKey, noNetwork]) await client.close();
 api.close();
 console.log(`${passed} passed${process.exitCode ? ", some FAILED" : ""}`);
