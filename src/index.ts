@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-import { readFileSync, realpathSync } from "node:fs";
+import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
@@ -8,8 +8,7 @@ import { z } from "zod";
 
 import { DEFAULT_API_URL, callEndpoint } from "./call.js";
 import { type Endpoint, endpoints } from "./endpoints.generated.js";
-
-const { version } = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as { version: string };
+import { version } from "./version.js";
 
 /** The tool's input shape, built from the endpoint's own parameter list (all parameters are short strings). */
 function inputShape(endpoint: Endpoint) {
