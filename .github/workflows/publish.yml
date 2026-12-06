@@ -2,7 +2,7 @@ name: Publish to npm
 
 # Push a version tag (for example after `npm version patch`) and this publishes that commit.
 # No npm token is stored: npm trusts this workflow through "trusted publishing" (OIDC), set once
-# on the package's Settings page on npmjs.com (repo pushkarsingh32/scrapingrabbit-mcp, workflow publish.yml).
+# on the package's Settings page on npmjs.com (repo scrapingrabbit/scrapingrabbit-mcp, workflow publish.yml).
 on:
   push:
     tags: ["v*"]
