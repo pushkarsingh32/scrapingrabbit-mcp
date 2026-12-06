@@ -1,9 +1,9 @@
 {
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
-  "name": "io.github.pushkarsingh32/scrapingrabbit-mcp",
+  "name": "io.github.scrapingrabbit/scrapingrabbit-mcp",
   "description": "YouTube transcripts, TikTok, Instagram, X, Amazon, Google and SEO data for AI agents.",
   "repository": {
-    "url": "https://github.com/pushkarsingh32/scrapingrabbit-mcp",
+    "url": "https://github.com/scrapingrabbit/scrapingrabbit-mcp",
     "source": "github"
   },
   "version": "0.2.0",

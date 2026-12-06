@@ -6,7 +6,7 @@
     "name": "ScrapingRabbit"
   },
   "homepage": "https://scrapingrabbit.com/docs",
-  "repository": "https://github.com/pushkarsingh32/scrapingrabbit-mcp",
+  "repository": "https://github.com/scrapingrabbit/scrapingrabbit-mcp",
   "license": "MIT",
   "keywords": ["mcp", "web-scraping", "youtube-transcript", "tiktok", "instagram", "seo", "api", "ai-agents"],
   "logo": "assets/logo.svg",

@@ -2,7 +2,7 @@
   "name": "scrapingrabbit-mcp",
   "version": "0.2.0",
   "description": "MCP server and command-line client for the ScrapingRabbit web data API: YouTube transcripts and comments, TikTok, Instagram, X, Amazon, Google and SEO data for AI agents.",
-  "mcpName": "io.github.pushkarsingh32/scrapingrabbit-mcp",
+  "mcpName": "io.github.scrapingrabbit/scrapingrabbit-mcp",
   "type": "module",
   "bin": {
     "scrapingrabbit-mcp": "dist/index.js",
@@ -40,10 +40,10 @@
   "homepage": "https://scrapingrabbit.com/docs",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/pushkarsingh32/scrapingrabbit-mcp.git"
+    "url": "git+https://github.com/scrapingrabbit/scrapingrabbit-mcp.git"
   },
   "bugs": {
-    "url": "https://github.com/pushkarsingh32/scrapingrabbit-mcp/issues"
+    "url": "https://github.com/scrapingrabbit/scrapingrabbit-mcp/issues"
   },
   "license": "MIT",
   "dependencies": {

@@ -1,7 +1,7 @@
 name: Publish to MCP Registry
 
 # Runs after "Publish to npm" succeeds (the registry checks that the npm version exists), or by hand
-# from the Actions tab. Authenticates with GitHub OIDC for the io.github.pushkarsingh32/* namespace,
+# from the Actions tab. Authenticates with GitHub OIDC for the io.github.scrapingrabbit/* namespace,
 # so no secret is stored. Recipe: https://modelcontextprotocol.io/registry/github-actions
 on:
   workflow_run:
